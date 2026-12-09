@@ -1,0 +1,78 @@
+---
+name: stack
+description: The default stack and repo conventions for new TypeScript projects (Bun, Effect, oxlint, oxfmt, Vitest, TanStack Start with shadcn on Base UI, Starlight docs, pinned dependencies). Use whenever you start a new project or package, add a web UI, a docs site, a desktop app, a linter, formatter, test runner or dependency, or are about to choose a library or tool, even if the stack isn't mentioned.
+---
+
+# Stack
+
+The defaults for a new project, so every project looks like the others and
+nobody re-decides the basics. When another project already follows this
+skill, copy its config files (`tsconfig.json`, `.oxlintrc.json`,
+`.oxfmtrc.json`, `bunfig.toml`, `vitest.config.ts`) instead of writing new
+ones.
+
+A repo's own AGENTS.md wins where it differs, and an existing project keeps
+what it has unless asked to move. Before adding anything not listed here,
+say what and why.
+
+## Defaults
+
+| For | Use |
+|---|---|
+| Runtime, package manager, scripts | Bun (`bun`, `bunx`; not npm, npx or node) |
+| Language | TypeScript, strict |
+| Application code | Effect 4 with `@effect/platform-bun`; `effect/cli` for commands |
+| Lint and format | oxlint and oxfmt |
+| Tests | Vitest with `@effect/vitest`, fast-check for properties, Playwright for pages |
+| Web UI | TanStack Start, shadcn/ui `base-nova` on Base UI, Tailwind 4, lucide icons, Roboto |
+| Desktop / Mac menu bar | Electron shell around the same web UI |
+| Docs | Short README, plus a Starlight site in `docs/` |
+| Shipping a CLI | `bun build --compile` binaries on GitHub releases, and an install script (the `install-script` skill) |
+
+## What matters in each
+
+- **TypeScript:** `strict`, `exactOptionalPropertyTypes`,
+  `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `erasableSyntaxOnly`,
+  `noEmit`. Bun runs the sources; `tsc` only checks them.
+- **Effect is the backend, also when there is a web UI.** The page talks to
+  it over an HTTP API; no second server framework (no Start server
+  functions, no SSR at run time when the page is embedded in a binary). I/O
+  goes through Effect's platform modules. Effect 4 is newer than most
+  training data: check an API against the `.d.ts` files in
+  `node_modules/effect` before using it.
+- **oxlint:** `correctness` and `suspicious` are errors, plus
+  `no-explicit-any` and `no-non-null-assertion`; run with `--deny-warnings`.
+  Suppress one line at a time, with a reason.
+- **oxfmt:** no semicolons, double quotes, width 100, trailing commas,
+  sorted imports.
+- **Tests:** next to the code (`*.test.ts`), as Vitest projects (`unit`,
+  `integration`, `e2e`); `it.effect` for anything that runs an Effect. A
+  test never touches the real home directory: point the tool at a temp
+  directory.
+- **Web UI:** `components.json` with style `base-nova`, base colour
+  neutral, CSS variables. Fonts from `@fontsource-variable/roboto`, bundled:
+  nothing loads from the network. Light or dark follows the system.
+- **Dependencies are a supply-chain risk:** few of them, exact versions,
+  and `bunfig.toml` with `exact = true` and `minimumReleaseAge = 1209600`
+  (14 days). An exception is one exact `name@version` with an expiry date,
+  never a bare package name.
+- **Docs:** the README is the pitch, a screenshot or video, install,
+  quickstart and contributing. A feature's documentation is a page under
+  `docs/src/content/docs/`, never a new README section. `AGENTS.md` holds
+  the rules for working on the repo, with `CLAUDE.md` linked to it.
+- **Repo:** Conventional Commits (the `commit` skill), gitleaks before
+  commit and in CI, GitHub Actions.
+
+## package.json scripts
+
+The same names everywhere, so `bun run check` works in any repo:
+
+| Script | Does |
+|---|---|
+| `check` | `tsc`, `oxlint --deny-warnings`, `oxfmt --check` |
+| `format` | `oxfmt && oxlint --fix` |
+| `test` | The unit tests |
+| `build` | This machine's binary into `dist/` |
+| `verify` | `bun install --frozen-lockfile`, `check`, `build`, every test: what CI runs |
+
+Build, install and app scripts are in the `install-script` skill.
