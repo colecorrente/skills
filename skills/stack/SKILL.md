@@ -52,10 +52,24 @@ say what and why.
 - **Web UI:** `components.json` with style `base-nova`, base colour
   neutral, CSS variables. Fonts from `@fontsource-variable/roboto`, bundled:
   nothing loads from the network. Light or dark follows the system.
-- **Dependencies are a supply-chain risk:** few of them, exact versions,
-  and `bunfig.toml` with `exact = true` and `minimumReleaseAge = 1209600`
-  (14 days). An exception is one exact `name@version` with an expiry date,
-  never a bare package name.
+- **Dependencies are a supply-chain risk:** few of them, and every entry in
+  `dependencies` and `devDependencies` names one exact version
+  (`"vite": "8.4.1"`), never `latest`, `^`, `~`, `*` or any other range: a
+  range follows the newest release the next time the lockfile changes, a
+  freshly compromised one included. A `bunfig.toml` makes `bun add` write
+  exact versions and refuses releases younger than 14 days:
+
+  ```toml
+  [install]
+  exact = true
+  minimumReleaseAge = 1209600
+  ```
+
+  An exception is one exact `name@version` with an expiry date, never a
+  bare package name. To move an existing project over, replace each
+  specifier with the version already in `bun.lock` (`bun pm ls` lists
+  them): `bun install` then only rewrites the specifiers in the lockfile,
+  and `bun install --frozen-lockfile` still passes.
 - **Docs:** the README is the pitch, a screenshot or video, install,
   quickstart and contributing. A feature's documentation is a page under
   `docs/src/content/docs/`, never a new README section. `AGENTS.md` holds
