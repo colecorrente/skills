@@ -50,10 +50,12 @@ say what and why.
   test never touches the real home directory: point the tool at a temp
   directory.
 - **Web UI:** `components.json` with style `base-mira`, base colour
-  neutral, CSS variables. Public Sans is the font for everything
-  (`@fontsource-variable/public-sans`, Tailwind's `--font-sans`); Roboto
-  Mono wherever text needs a monospace font (code, commands, keys:
-  `@fontsource-variable/roboto-mono`, `--font-mono`).
+  neutral, CSS variables, and a small border radius (Small on
+  shadcn/create, not Default; it sets `--radius`). Public Sans is the
+  font for everything (`@fontsource-variable/public-sans`, Tailwind's
+  `--font-sans`); Roboto Mono wherever text needs a monospace font
+  (code, commands, keys: `@fontsource-variable/roboto-mono`,
+  `--font-mono`).
   Both are bundled: nothing loads from the network. Light or dark follows
   the system.
 - **Dependencies are a supply-chain risk:** few of them, and every entry in
