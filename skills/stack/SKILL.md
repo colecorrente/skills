@@ -24,7 +24,7 @@ say what and why.
 | Application code | Effect 4 with `@effect/platform-bun`; `effect/cli` for commands |
 | Lint and format | oxlint and oxfmt |
 | Tests | Vitest with `@effect/vitest`, fast-check for properties, Playwright for pages |
-| Web UI | TanStack Start, shadcn/ui `base-nova` on Base UI, Tailwind 4, lucide icons, Roboto |
+| Web UI | TanStack Start, shadcn/ui `base-nova` on Base UI, Tailwind 4, lucide icons, Public Sans and Roboto Mono |
 | Desktop / Mac menu bar | Electron shell around the same web UI |
 | Docs | Short README, plus a Starlight site in `docs/` |
 | Shipping a CLI | `bun build --compile` binaries on GitHub releases, and an install script (the `install-script` skill) |
@@ -50,8 +50,12 @@ say what and why.
   test never touches the real home directory: point the tool at a temp
   directory.
 - **Web UI:** `components.json` with style `base-nova`, base colour
-  neutral, CSS variables. Fonts from `@fontsource-variable/roboto`, bundled:
-  nothing loads from the network. Light or dark follows the system.
+  neutral, CSS variables. Public Sans is the font for everything
+  (`@fontsource-variable/public-sans`, Tailwind's `--font-sans`); Roboto
+  Mono wherever text needs a monospace font (code, commands, keys:
+  `@fontsource-variable/roboto-mono`, `--font-mono`).
+  Both are bundled: nothing loads from the network. Light or dark follows
+  the system.
 - **Dependencies are a supply-chain risk:** few of them, and every entry in
   `dependencies` and `devDependencies` names one exact version
   (`"vite": "8.4.1"`), never `latest`, `^`, `~`, `*` or any other range: a
