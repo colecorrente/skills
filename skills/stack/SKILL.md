@@ -26,7 +26,8 @@ say what and why.
 | Tests | Vitest with `@effect/vitest`, fast-check for properties, Playwright for pages |
 | Web UI | TanStack Start, shadcn/ui `base-mira` on Base UI, Tailwind 4, lucide icons, Public Sans and Roboto Mono |
 | Desktop / Mac menu bar | Electron shell around the same web UI |
-| Docs | Short README, plus a Starlight site in `docs/` |
+| Repo layout | Bun workspace with `apps/` and `packages/` |
+| Docs | Short README, plus a Starlight site in `apps/docs` |
 | Shipping a CLI | `bun build --compile` binaries on GitHub releases, and an install script (the `install-script` skill) |
 
 ## What matters in each
@@ -76,10 +77,15 @@ say what and why.
   specifier with the version already in `bun.lock` (`bun pm ls` lists
   them): `bun install` then only rewrites the specifiers in the lockfile,
   and `bun install --frozen-lockfile` still passes.
+- **Layout:** a Bun workspace, with `"workspaces": ["apps/*",
+  "packages/*"]` in the root `package.json`, from the first commit, even
+  with one app. Everything that runs or ships is an app (the CLI, web UI,
+  desktop shell, `apps/docs`); code more than one app uses is a package.
+  The root holds the workspace and tooling config and the README.
 - **Docs:** the README is the pitch, a screenshot or video, install,
   quickstart and contributing. A feature's documentation is a page under
-  `docs/src/content/docs/`, never a new README section. `AGENTS.md` holds
-  the rules for working on the repo, with `CLAUDE.md` linked to it.
+  `apps/docs/src/content/docs/`, never a new README section. `AGENTS.md`
+  holds the rules for working on the repo, with `CLAUDE.md` linked to it.
 - **Repo:** Conventional Commits (the `commit` skill), gitleaks before
   commit and in CI, GitHub Actions.
 
