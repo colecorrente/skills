@@ -24,7 +24,7 @@ say what and why.
 | Application code | Effect 4 with `@effect/platform-bun`; `effect/cli` for commands |
 | Lint and format | oxlint and oxfmt |
 | Tests | Vitest with `@effect/vitest`, fast-check for properties, Playwright for pages |
-| Web UI | TanStack Start, shadcn/ui `base-nova` on Base UI, Tailwind 4, lucide icons, Public Sans and Roboto Mono |
+| Web UI | TanStack Start, shadcn/ui `base-mira` on Base UI, Tailwind 4, lucide icons, Public Sans and Roboto Mono |
 | Desktop / Mac menu bar | Electron shell around the same web UI |
 | Docs | Short README, plus a Starlight site in `docs/` |
 | Shipping a CLI | `bun build --compile` binaries on GitHub releases, and an install script (the `install-script` skill) |
@@ -49,7 +49,7 @@ say what and why.
   `integration`, `e2e`); `it.effect` for anything that runs an Effect. A
   test never touches the real home directory: point the tool at a temp
   directory.
-- **Web UI:** `components.json` with style `base-nova`, base colour
+- **Web UI:** `components.json` with style `base-mira`, base colour
   neutral, CSS variables. Public Sans is the font for everything
   (`@fontsource-variable/public-sans`, Tailwind's `--font-sans`); Roboto
   Mono wherever text needs a monospace font (code, commands, keys:
