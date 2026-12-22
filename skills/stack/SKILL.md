@@ -1,6 +1,6 @@
 ---
 name: stack
-description: The default stack and repo conventions for new TypeScript projects (Bun, Effect, oxlint, oxfmt, Vitest, TanStack Start with shadcn on Base UI, Starlight docs, pinned dependencies). Use whenever you start a new project or package, add a web UI, a docs site, a desktop app, a linter, formatter, test runner or dependency, or are about to choose a library or tool, even if the stack isn't mentioned.
+description: The default stack and repo conventions for new TypeScript projects (Bun, Effect, oxlint, oxfmt, Vitest, TanStack Start with shadcn on Base UI for web apps, Astro for static sites, Starlight docs, pinned dependencies). Use whenever you start a new project or package, add a web UI, a landing page or other static site, a docs site, a desktop app, a linter, formatter, test runner or dependency, or are about to choose a library or tool, even if the stack isn't mentioned.
 ---
 
 # Stack
@@ -24,10 +24,11 @@ say what and why.
 | Application code | Effect 4 with `@effect/platform-bun`; `effect/cli` for commands |
 | Lint and format | oxlint and oxfmt |
 | Tests | Vitest with `@effect/vitest`, fast-check for properties, Playwright for pages |
-| Web UI | TanStack Start, shadcn/ui `base-mira` on Base UI, Tailwind 4, lucide icons, Public Sans and Roboto Mono |
+| Web app (an interactive UI) | TanStack Start, shadcn/ui `base-mira` on Base UI, Tailwind 4, lucide icons, Public Sans and Roboto Mono |
+| Static site (landing page, marketing, blog) | Astro, static output, plain CSS, the same fonts |
 | Desktop / Mac menu bar | Electron shell around the same web UI |
 | Repo layout | Bun workspace with `apps/` and `packages/` |
-| Docs | Short README, plus a Starlight site in `apps/docs` |
+| Docs | Short README, plus a Starlight (Astro) site in `apps/docs` |
 | Shipping a CLI | `bun build --compile` binaries on GitHub releases, and an install script (the `install-script` skill) |
 
 ## What matters in each
@@ -50,7 +51,20 @@ say what and why.
   `integration`, `e2e`); `it.effect` for anything that runs an Effect. A
   test never touches the real home directory: point the tool at a temp
   directory.
-- **Web UI:** `components.json` with style `base-mira`, base colour
+- **Astro or TanStack Start:** pages people read are Astro; an app people
+  work in (state, forms, live data from an API) is TanStack Start. What
+  decides is the kind of page, not how it is hosted: a web app embedded in
+  a binary also builds to static files (Start's SPA mode, `spa: { enabled:
+  true }`) and is still TanStack Start. A project with both has two apps,
+  `apps/web` and `apps/marketing`.
+- **Static sites:** `output: "static"`, `.astro` components, and a plain
+  `<script>` for the odd interactive part (a copy button, a demo). No
+  React, shadcn or Tailwind there. Fonts are bundled as in the web app and
+  nothing loads from another origin. Set `ASTRO_TELEMETRY_DISABLED=1` in
+  every script that runs Astro. When the docs share the domain, build them
+  with `base: "/docs"` and copy them into the site's `dist/`, so one
+  folder is deployed.
+- **Web app:** `components.json` with style `base-mira`, base colour
   neutral, CSS variables, and a small border radius (Small on
   shadcn/create, not Default; it sets `--radius`). Public Sans is the
   font for everything (`@fontsource-variable/public-sans`, Tailwind's
@@ -79,9 +93,9 @@ say what and why.
   and `bun install --frozen-lockfile` still passes.
 - **Layout:** a Bun workspace, with `"workspaces": ["apps/*",
   "packages/*"]` in the root `package.json`, from the first commit, even
-  with one app. Everything that runs or ships is an app (the CLI, web UI,
-  desktop shell, `apps/docs`); code more than one app uses is a package.
-  The root holds the workspace and tooling config and the README.
+  with one app. Everything that runs or ships is an app (`apps/cli`,
+  `apps/web`, `apps/desktop`, `apps/marketing`, `apps/docs`); code more
+  than one app uses is a package. The root holds the workspace and tooling config and the README.
 - **Docs:** the README is the pitch, a screenshot or video, install,
   quickstart and contributing. A feature's documentation is a page under
   `apps/docs/src/content/docs/`, never a new README section. `AGENTS.md`
