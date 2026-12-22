@@ -61,9 +61,8 @@ say what and why.
   `<script>` for the odd interactive part (a copy button, a demo). No
   React, shadcn or Tailwind there. Fonts are bundled as in the web app and
   nothing loads from another origin. Set `ASTRO_TELEMETRY_DISABLED=1` in
-  every script that runs Astro. When the docs share the domain, build them
-  with `base: "/docs"` and copy them into the site's `dist/`, so one
-  folder is deployed.
+  every script that runs Astro. A project's docs ship inside its landing
+  page's site, at `/docs/` (see "Docs under the marketing site").
 - **Web app:** `components.json` with style `base-mira`, base colour
   neutral, CSS variables, and a small border radius (Small on
   shadcn/create, not Default; it sets `--radius`). Public Sans is the
@@ -102,6 +101,71 @@ say what and why.
   holds the rules for working on the repo, with `CLAUDE.md` linked to it.
 - **Repo:** Conventional Commits (the `commit` skill), gitleaks before
   commit and in CI, GitHub Actions.
+
+## Docs under the marketing site
+
+`apps/marketing` and `apps/docs` stay two Astro apps, each with its own
+config and build, but ship as one static folder on one domain: the landing
+page at `/`, Starlight at `/docs/`. No docs subdomain, proxy or second
+deployment.
+
+1. **Docs know their path.** In `apps/docs/astro.config.ts` set the same
+   `site` as the landing page, `base: "/docs"` and `trailingSlash:
+   "always"`. Assets, search (Pagefind) and the sitemap then all live under
+   `/docs/`.
+2. **The marketing build assembles both.** In `apps/marketing/package.json`:
+
+   ```json
+   "dev": "bun scripts/assemble.ts --dev && ASTRO_TELEMETRY_DISABLED=1 astro dev",
+   "build": "bun run --cwd ../docs build && ASTRO_TELEMETRY_DISABLED=1 astro build && bun scripts/assemble.ts",
+   "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview"
+   ```
+
+   `scripts/assemble.ts` puts the built docs in the site's `dist/docs/`:
+
+   ```ts
+   import { copyFileSync, cpSync, mkdirSync } from "node:fs"
+   import { join, resolve } from "node:path"
+
+   const app = resolve(import.meta.dirname, "..")
+   const dev = process.argv.includes("--dev")
+   const out = join(app, dev ? ".astro/public" : "dist")
+
+   mkdirSync(out, { recursive: true })
+   cpSync(join(app, "../docs", dev ? "public" : "dist"), join(out, "docs"), { recursive: true })
+   // Only when the project has an installer.
+   copyFileSync(join(app, "../../scripts/install.sh"), join(out, "install.sh"))
+   ```
+
+   It runs last because `astro build` empties `dist/`. Any other file the
+   site serves from elsewhere in the repo is copied here too, so it keeps
+   one checked-in source. `apps/marketing/dist/` is what gets deployed.
+3. **Dev doesn't build the docs.** With `--dev`, `assemble.ts` stages only
+   the files the landing page uses (`apps/docs/public/` as `docs/`,
+   `install.sh`) in the gitignored `.astro/public/`, and the marketing
+   config sets `publicDir` to that folder when `NODE_ENV` is `development`
+   (`./public` otherwise). Use `docs:dev` to work on the docs and
+   `site:build` then `site:preview` to see both.
+4. **Links.** Between the two apps, use root-relative paths with the
+   trailing slash (`/docs/start/install/`). Override Starlight's
+   `SiteTitle` so the header links to both `/` and `/docs/`; by default it
+   only links to the docs. Docs pages link to each other by relative `.md`
+   path, so they also work on GitHub; a small Markdown plugin rewrites
+   those to `/docs/` routes, and `starlight-links-validator` fails the
+   build on a broken link (list the plugin before Starlight, so the
+   validator sees the routes). It only sees the docs' own links, not the
+   landing page's.
+5. **Test the assembled folder**, not each app: a Playwright test answers
+   requests from `apps/marketing/dist/`, visits every page and fails on a
+   missing file, a broken link or a request to another origin. It checks
+   that `/`, `/docs/` and both `404.html` files exist and that docs search
+   works. CI runs `site:build` then `site:test` when either app changes.
+
+Root scripts: `site:dev`, `site:build`, `site:preview` and `site:test` for
+the whole site, `docs:dev` and `docs:build` for the docs alone.
+
+When another project already ships its docs this way, copy its
+`assemble.ts`, Markdown link plugin, `SiteTitle.astro` and `test/site/`.
 
 ## package.json scripts
 
