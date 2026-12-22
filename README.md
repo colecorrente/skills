@@ -8,6 +8,7 @@ format, so any agent that reads skills (Claude Code, Codex, Cursor, ...) can use
 | [commit](skills/commit/SKILL.md) | Small Conventional Commits that end with a `Decisions:` section |
 | [stack](skills/stack/SKILL.md) | The default stack for new TypeScript projects: Bun, Effect, oxlint, oxfmt, Vitest, TanStack Start |
 | [install-script](skills/install-script/SKILL.md) | A curl-pipe-sh `install.sh` for release binaries, and the scripts around it |
+| [release-product](skills/release-product/SKILL.md) | Signing, notarizing, publishing and updating Mac apps and CLIs |
 
 ## Install
 

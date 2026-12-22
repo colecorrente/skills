@@ -82,5 +82,7 @@ When the project has a desktop app:
 ## Releases
 
 A tag `vX.Y.Z` that equals the version in `package.json` starts the release
-workflow: build every target, run the macOS binary on a real Mac (it must be
-signed, ad hoc is enough), upload the binaries and `SHA256SUMS`.
+workflow: build every target, sign and notarize the macOS binaries, run them
+on a real Mac, upload the binaries and `SHA256SUMS`. The `release-product`
+skill has the details. A local build is signed ad hoc and needs no
+credentials.

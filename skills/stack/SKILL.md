@@ -29,6 +29,7 @@ say what and why.
 | Repo layout | Bun workspace with `apps/` and `packages/` |
 | Docs | Short README, plus a Starlight site in `apps/docs` |
 | Shipping a CLI | `bun build --compile` binaries on GitHub releases, and an install script (the `install-script` skill) |
+| Signing and releasing | Developer ID and notarization for Mac apps and CLIs, from a version tag (the `release-product` skill) |
 
 ## What matters in each
 
