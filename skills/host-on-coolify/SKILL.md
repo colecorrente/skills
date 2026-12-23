@@ -24,10 +24,7 @@ image it has unless asked to move.
 Web page and API are one container on one origin, never two applications.
 
 Copy the folder, then fill in every `<placeholder>` and remove what the
-project doesn't have (docs, installer, data folder). The first two also need
-[ci-install-bun.sh](templates/ci-install-bun.sh) and
-[bun-runtimes.sha256](templates/bun-runtimes.sha256) in `scripts/`, unless
-the repo already has them somewhere: then use those.
+project doesn't have (docs, installer, data folder).
 
 **Where it goes:** an image of one app sits in that app's folder
 (`apps/marketing/Dockerfile`); an image of the whole repo sits at the root.
@@ -41,11 +38,11 @@ finds it by name), so two images in one repo can each have their own.
   other dependency, with amd64 and arm64. Get the digest with
   `docker buildx imagetools inspect <image>:<tag>`; never type one from
   memory.
-- **The same Bun and Node as CI.** `ci-install-bun.sh` checks Bun against
-  its SHA-256, so one file pins it for CI and the image. The pinned Bun is
-  the glibc build: Debian, not Alpine, wherever that script runs.
-  `templates/start` uses the `oven/bun` Alpine image by digest instead; keep
-  its version equal to `packageManager`.
+- **The same Bun and Node as CI.** Bun comes from the official `oven/bun`
+  image: the digest already fixes its contents, so no download script or
+  list of hashes is needed. Its version is also in `packageManager` (and in
+  CI, if pinned there): change them together. A repo that already installs
+  Bun through a script of its own that checks hashes keeps it.
 - **Install before source.** The manifests and lockfile are copied and
   installed first, so changing a page reuses that layer. Always
   `--frozen-lockfile --ignore-scripts`.
@@ -103,8 +100,8 @@ the application can be made again from the repo alone.
 Nothing written inside the container survives a deploy.
 
 - **Files and SQLite:** a directory mount from `/srv/<name>/data` on the
-  server to `/data`, created first for the image's user:
-  `install -d -o 10001 -g 10001 -m 755 /srv/<name>/data`. Not a volume: a
+  server to `/data`, created first for the image's user (`bun`, 1000):
+  `install -d -o 1000 -g 1000 -m 755 /srv/<name>/data`. Not a volume: a
   known path can be copied to and backed up. To replace a file, copy it under
   another name and rename it.
 - **Postgres:** a Coolify PostgreSQL resource in the same project, the same
@@ -148,7 +145,7 @@ end with the settings to enter.
 | Lockfile is frozen but changed | A workspace's `package.json` isn't in the context |
 | A push doesn't deploy | Watch Paths misses the file |
 | Data is gone after a deploy | The mount is missing or has another destination |
-| Permission denied in `/data` | The folder on the server doesn't belong to 10001 |
+| Permission denied in `/data` | The folder on the server doesn't belong to 1000 (`bun` in the image) |
 | The build is killed | Out of memory: stop something, or use a build server |
 
 Labels move between Coolify versions; these are from its docs in December

@@ -9,8 +9,6 @@
 !tsconfig.json
 !apps/*/package.json
 !packages/*/package.json
-!scripts/ci-install-bun.sh
-!scripts/bun-runtimes.sha256
 !scripts/install.sh
 !apps/docs
 !apps/marketing

@@ -11,8 +11,6 @@
 !apps
 !packages
 !scripts/build.ts
-!scripts/ci-install-bun.sh
-!scripts/bun-runtimes.sha256
 
 # Never, even inside what came back.
 **/node_modules

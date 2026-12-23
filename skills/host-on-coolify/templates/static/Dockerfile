@@ -14,14 +14,16 @@
 #     tsconfig.json
 #     apps/*/package.json
 #     packages/*/package.json
-#     scripts/ci-install-bun.sh
-#     scripts/bun-runtimes.sha256
 #     scripts/install.sh
 #     apps/docs/**
 #     apps/marketing/**
 # No variables and no storage.
 
-FROM node:<version>-trixie@sha256:<digest> AS base
+# Astro runs on Node; Bun installs and runs the scripts. Both are Debian
+# images: the Alpine Bun does not run on Debian.
+FROM oven/bun:<version>-slim@sha256:<digest> AS bun
+
+FROM node:<version>-trixie-slim@sha256:<digest> AS base
 
 # Only what `bun install` reads, so that a change to a page reuses the install.
 FROM base AS manifests
@@ -32,9 +34,7 @@ RUN cd /src \
     -exec cp --parents {} /manifests \;
 
 FROM base AS build
-COPY scripts/ci-install-bun.sh scripts/bun-runtimes.sha256 /pins/
-RUN sh /pins/ci-install-bun.sh /usr/local/bun
-ENV PATH=/usr/local/bun:$PATH
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 WORKDIR /src
 COPY --from=manifests /manifests ./
 RUN bun install --frozen-lockfile --ignore-scripts --filter ./apps/marketing --filter ./apps/docs
