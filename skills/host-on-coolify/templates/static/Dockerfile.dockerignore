@@ -1,0 +1,24 @@
+# The build context is the repository's root. Everything is out, then only
+# what the site is built from comes back. Keep the list equal to the watch
+# paths in Dockerfile.
+*
+
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!apps/*/package.json
+!packages/*/package.json
+!scripts/ci-install-bun.sh
+!scripts/bun-runtimes.sha256
+!scripts/install.sh
+!apps/docs
+!apps/marketing
+
+# Never, even inside what came back.
+**/node_modules
+**/dist
+**/.astro
+**/.cache
+**/.env*
+**/.git

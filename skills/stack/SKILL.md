@@ -30,6 +30,7 @@ say what and why.
 | Repo layout | Bun workspace with `apps/` and `packages/` |
 | Docs | Short README, plus a Starlight (Astro) site in `apps/docs` |
 | Shipping a CLI | `bun build --compile` binaries on GitHub releases, and an install script (the `install-script` skill) |
+| Hosting a site or web app | Coolify, from a Dockerfile in the repo (the `host-on-coolify` skill) |
 
 ## What matters in each
 

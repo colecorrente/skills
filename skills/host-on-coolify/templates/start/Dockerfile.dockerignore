@@ -1,0 +1,17 @@
+# Everything is out, then only what the build reads comes back. Add any
+# other config file the build needs (tsr.config.json, for one).
+*
+
+!package.json
+!bun.lock
+!bunfig.toml
+!tsconfig.json
+!vite.config.ts
+!public
+!src
+
+# Never, even inside what came back.
+**/.env*
+**/*.local
+**/*.test.ts
+**/*.test.tsx
